@@ -21,7 +21,8 @@ export default function ChatbotWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "bot",
-      content: "Hi there! I'm Bhavin's AI Assistant. How can I help you today?",
+      content:
+        "Hi! I'm Bhavin's AI Assistant. Ask me about Bhavin's skills, projects, experience, or how to get in touch.",
     },
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -59,7 +60,15 @@ export default function ChatbotWidget() {
       }
 
       const data = await response.json();
-      setMessages([...newMessages, { role: "bot", content: data.reply }]);
+      setMessages([
+        ...newMessages,
+        {
+          role: "bot",
+          content:
+            data.reply ||
+            "Sorry, I couldn't generate a response. Please try again.",
+        },
+      ]);
     } catch (error: any) {
       setMessages([
         ...newMessages,
@@ -283,7 +292,7 @@ export default function ChatbotWidget() {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onPressEnter={handleSend}
-                  placeholder="Type a message..."
+                  placeholder="Ask about Bhavin's skills, projects..."
                   variant="borderless"
                   suffix={
                     <Button

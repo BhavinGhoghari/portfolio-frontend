@@ -1,20 +1,22 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { messages } = body;
 
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+
     // Check if API key is provided
-    if (!process.env.GEMINI_API_KEY) {
+    if (!apiKey) {
       return NextResponse.json({
         reply:
           "Sorry, the Gemini API key is missing. Please add GEMINI_API_KEY to your .env.local file in the frontend folder.",
       });
     }
+
+    const genAI = new GoogleGenerativeAI(apiKey);
 
     // Get the last user message
     const lastUserMessage =

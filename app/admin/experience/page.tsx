@@ -329,9 +329,10 @@ export default function ExperienceAdmin() {
         onOk={onSave}
         confirmLoading={saving}
         okText={editing ? "Save Changes" : "Add"}
-        width={620}
+        width={660}
+        centered
       >
-        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+        <Form form={form} layout="vertical">
           <div className="exp-row-2">
             <Form.Item
               name="role"

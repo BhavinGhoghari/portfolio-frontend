@@ -62,7 +62,8 @@ export const deleteExperience = (id: string) => api.delete(`/experience/${id}`);
 // ── Messages ────────────────────────────────────────
 export const sendMessage = (data: any) => api.post("/messages", data);
 export const getMessages = () => api.get("/messages");
-export const markRead = (id: string) => api.put(`/messages/${id}/read`);
+export const markRead = (id: string, read = true) =>
+  api.put(`/messages/${id}/read`, { read });
 export const deleteMessage = (id: string) => api.delete(`/messages/${id}`);
 
 // ── Dashboard Stats ──────────────────────────────────

@@ -1,6 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Table, Button, Badge, Tag, Space, Popconfirm, Modal } from "antd";
+import { Fragment, useEffect, useState } from "react";
+import {
+  Table,
+  Button,
+  Badge,
+  Tag,
+  Space,
+  Popconfirm,
+  Modal,
+  Select,
+} from "antd";
 import { DeleteOutlined, EyeOutlined, MailOutlined } from "@ant-design/icons";
 import toast from "react-hot-toast";
 import { getMessages, markRead, deleteMessage } from "@/lib/api";
@@ -9,6 +18,7 @@ export default function MessagesAdmin() {
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewing, setViewing] = useState<any>(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
   const fetch = async () => {
     setLoading(true);
@@ -45,6 +55,23 @@ export default function MessagesAdmin() {
       fetch();
     } catch {
       toast.error("Delete failed");
+    }
+  };
+
+  const onStatusChange = async (id: string, read: boolean) => {
+    const prev = messages;
+    setUpdatingStatusId(id);
+    setMessages((curr) =>
+      curr.map((m) => (m._id === id ? { ...m, read } : m)),
+    );
+    try {
+      await markRead(id, read);
+      toast.success("Status updated");
+    } catch {
+      setMessages(prev);
+      toast.error("Failed to update status");
+    } finally {
+      setUpdatingStatusId(null);
     }
   };
 
@@ -110,9 +137,36 @@ export default function MessagesAdmin() {
       title: "Status",
       dataIndex: "read",
       key: "status",
-      width: 90,
-      render: (v: boolean) => (
-        <Tag color={v ? "default" : "error"}>{v ? "Read" : "Unread"}</Tag>
+      width: 130,
+      render: (v: boolean, r: any) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Select
+            size="small"
+            value={v ? "read" : "unread"}
+            loading={updatingStatusId === r._id}
+            disabled={updatingStatusId === r._id}
+            onChange={(val) => onStatusChange(r._id, val === "read")}
+            style={{ width: 110 }}
+            options={[
+              {
+                value: "read",
+                label: (
+                  <Tag color="default" style={{ margin: 0 }}>
+                    Read
+                  </Tag>
+                ),
+              },
+              {
+                value: "unread",
+                label: (
+                  <Tag color="error" style={{ margin: 0 }}>
+                    Unread
+                  </Tag>
+                ),
+              },
+            ]}
+          />
+        </div>
       ),
     },
     {
@@ -120,20 +174,22 @@ export default function MessagesAdmin() {
       key: "actions",
       width: 90,
       render: (_: any, r: any) => (
-        <Space>
-          <Button
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => onView(r)}
-          />
-          <Popconfirm
-            title="Delete message?"
-            onConfirm={() => onDelete(r._id)}
-            okButtonProps={{ danger: true }}
-          >
-            <Button size="small" danger icon={<DeleteOutlined />} />
-          </Popconfirm>
-        </Space>
+        <div onClick={(e) => e.stopPropagation()}>
+          <Space>
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={() => onView(r)}
+            />
+            <Popconfirm
+              title="Delete message?"
+              onConfirm={() => onDelete(r._id)}
+              okButtonProps={{ danger: true }}
+            >
+              <Button size="small" danger icon={<DeleteOutlined />} />
+            </Popconfirm>
+          </Space>
+        </div>
       ),
     },
   ];
@@ -196,6 +252,8 @@ export default function MessagesAdmin() {
       <Modal
         open={!!viewing}
         onCancel={() => setViewing(null)}
+        centered
+        width={600}
         footer={[
           <Button
             key="delete"
@@ -266,7 +324,7 @@ export default function MessagesAdmin() {
                 ["Subject", viewing.subject || "—"],
                 ["Date", new Date(viewing.createdAt).toLocaleString()],
               ].map(([k, v]: any) => (
-                <>
+                <Fragment key={k}>
                   <span
                     style={{
                       fontFamily: "monospace",
@@ -281,7 +339,7 @@ export default function MessagesAdmin() {
                   <span style={{ fontSize: 13, color: "var(--text)" }}>
                     {v}
                   </span>
-                </>
+                </Fragment>
               ))}
             </div>
             <div

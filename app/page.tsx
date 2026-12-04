@@ -38,6 +38,13 @@ const ContactSection = dynamic(
   },
 );
 
+const ChatbotWidget = dynamic(
+  () => import("@/components/sections/ChatbotWidget"),
+  {
+    ssr: false, // Widget is client side only
+  }
+);
+
 export default async function PortfolioPage() {
   // Fetch data on the server
   const [profile, projects, skills, experiences] = await Promise.all([
@@ -85,6 +92,8 @@ export default async function PortfolioPage() {
 
           <Footer profile={profile} />
         </main>
+        
+        <ChatbotWidget />
       </div>
     </ClientShell>
   );

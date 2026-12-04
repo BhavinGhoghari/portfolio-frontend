@@ -36,6 +36,7 @@ export default function ProjectsAdmin() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [saving, setSaving] = useState(false);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const [fileList, setFileList] = useState<any[]>([]);
   const [form] = Form.useForm();
 
@@ -119,6 +120,23 @@ export default function ProjectsAdmin() {
     }
   };
 
+  const onStatusChange = async (id: string, status: string) => {
+    const prev = projects;
+    setUpdatingStatusId(id);
+    setProjects((curr) =>
+      curr.map((p) => (p._id === id ? { ...p, status } : p)),
+    );
+    try {
+      await updateProject(id, { status });
+      toast.success("Status updated");
+    } catch {
+      setProjects(prev);
+      toast.error("Failed to update status");
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  };
+
   const cols = [
     {
       title: "Title",
@@ -144,13 +162,42 @@ export default function ProjectsAdmin() {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      width: 100,
-      render: (v: string) => (
-        <Tag
-          color={v === "live" ? "success" : v === "wip" ? "warning" : "default"}
-        >
-          {v}
-        </Tag>
+      width: 140,
+      render: (v: string, r: any) => (
+        <Select
+          size="small"
+          value={v}
+          loading={updatingStatusId === r._id}
+          disabled={updatingStatusId === r._id}
+          onChange={(val) => onStatusChange(r._id, val)}
+          style={{ width: 118 }}
+          options={[
+            {
+              value: "live",
+              label: (
+                <Tag color="success" style={{ margin: 0 }}>
+                  Live
+                </Tag>
+              ),
+            },
+            {
+              value: "wip",
+              label: (
+                <Tag color="warning" style={{ margin: 0 }}>
+                  WIP
+                </Tag>
+              ),
+            },
+            {
+              value: "archived",
+              label: (
+                <Tag color="default" style={{ margin: 0 }}>
+                  Archived
+                </Tag>
+              ),
+            },
+          ]}
+        />
       ),
     },
     {
@@ -257,9 +304,10 @@ export default function ProjectsAdmin() {
         onOk={onSave}
         confirmLoading={saving}
         okText={editing ? "Save Changes" : "Create Project"}
-        width={640}
+        width={680}
+        centered
       >
-        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+        <Form form={form} layout="vertical">
           <Form.Item
             name="title"
             label={<span style={labelStyle}>Title</span>}

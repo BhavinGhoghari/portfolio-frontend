@@ -291,8 +291,10 @@ export default function SkillsAdmin() {
         onOk={onSave}
         confirmLoading={saving}
         okText={editing ? "Save" : "Add Skill"}
+        width={520}
+        centered
       >
-        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+        <Form form={form} layout="vertical">
           <Form.Item
             name="name"
             label={<span style={labelStyle}>Skill Name</span>}
